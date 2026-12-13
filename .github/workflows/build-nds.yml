@@ -1,0 +1,27 @@
+name: Build Sonic 1 NDS
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-nds:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Baixar código-fonte
+        uses: actions/checkout@v4
+
+      - name: Compilar ROM (.nds)
+        run: |
+          source /etc/profile.d/devkit-env.sh
+          make
+
+      - name: Disponibilizar arquivo .nds para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic1-NDS
+          path: "*.nds"
