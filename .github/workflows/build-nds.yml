@@ -15,6 +15,29 @@ jobs:
       - name: Baixar código-fonte
         uses: actions/checkout@v4
 
+      - name: Preparar ROM (sonic1.bin) na pasta data
+        env:
+          ROM_URL: ${{ secrets.ROM_URL }}
+        run: |
+          mkdir -p data
+          if [ -n "$ROM_URL" ]; then
+            echo "Baixando sonic1.bin via ROM_URL..."
+            curl -fL "$ROM_URL" -o data/sonic1.bin
+          elif [ -f "data/sonic1.bin" ]; then
+            echo "Usando data/sonic1.bin ja existente no repositorio."
+          else
+            echo "ERRO: Nenhum sonic1.bin encontrado na pasta data/ e ROM_URL nao foi definido!"
+            exit 1
+          fi
+
+          # Valida se o arquivo baixado tem exatamente 512 KB (524288 bytes)
+          ROM_SIZE=$(wc -c < data/sonic1.bin)
+          echo "Tamanho da ROM: $ROM_SIZE bytes"
+          if [ "$ROM_SIZE" -ne 524288 ]; then
+            echo "ERRO: O arquivo sonic1.bin precisa ter exatamente 524288 bytes (512 KB)!"
+            exit 1
+          fi
+
       - name: Compilar ROM (.nds)
         run: |
           source /etc/profile.d/devkit-env.sh
@@ -25,3 +48,4 @@ jobs:
         with:
           name: Sonic1-NDS
           path: "*.nds"
+          if-no-files-found: error
