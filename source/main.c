@@ -49,7 +49,27 @@ int main(void) {
     iprintf("================================\n\n");
 
     // 3. Inicializa o sistema de arquivos (cartão SD / emulador)
-    if (fatInitDefault()) {
+    if (fatInitDefault()// Buffer na RAM do DS para guardar a ROM do Sonic 1 (512 KB)
+uint8_t *sonic1_rom = NULL;
+
+FILE *rom_file = fopen("fat:/sonic1.bin", "rb");
+if (rom_file != NULL) {
+    fseek(rom_file, 0, SEEK_END);
+    long rom_size = ftell(rom_file);
+    rewind(rom_file);
+
+    sonic1_rom = (uint8_t *)malloc(rom_size);
+    if (sonic1_rom != NULL) {
+        fread(sonic1_rom, 1, rom_size, rom_file);
+        iprintf("[OK] ROM carregada (%ld bytes)!\n", rom_size);
+    } else {
+        iprintf("[ERRO] Memoria RAM insuficiente!\n");
+    }
+    fclose(rom_file);
+} else {
+    iprintf("[ERRO] sonic1.bin nao encontrado na raiz do SD!\n");
+}
+) {
         iprintf("[OK] Sistema de arquivos pronto.\n");
     } else {
         iprintf("[AVISO] Falha ao iniciar FAT.\n");
