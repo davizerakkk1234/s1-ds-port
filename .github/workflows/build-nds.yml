@@ -39,6 +39,7 @@ jobs:
           fi
 
       - name: Compilar ROM (.nds)
+        shell: bash
         run: |
           source /etc/profile.d/devkit-env.sh
           make
